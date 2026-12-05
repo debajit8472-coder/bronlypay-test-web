@@ -1,3 +1,4 @@
+
 name: Deploy BronlyPay Testing
 
 on:
@@ -32,6 +33,32 @@ jobs:
             echo "Production backend detected"
             exit 1
           fi
+
+      - name: Add testing admin dashboard
+        run: |
+          test ! -e site/admin
+          mkdir -p site/admin
+          cp admin/index.html site/admin/
+          cp admin/styles.css site/admin/
+          cp admin/config.js site/admin/
+          cp admin/app.js site/admin/
+
+      - name: Verify testing admin dashboard
+        run: |
+          test -s site/admin/index.html
+          test -s site/admin/styles.css
+          test -s site/admin/config.js
+          test -s site/admin/app.js
+
+          grep -Fq "API_BASE: 'https://bronlypay-testing.onrender.com/api/admin'" site/admin/config.js
+
+          if grep -RFq 'backendb-9qre.onrender.com' site/admin; then
+            echo "Production backend detected in admin dashboard"
+            exit 1
+          fi
+
+          node --check site/admin/app.js
+          node --check site/admin/config.js
 
       - uses: actions/configure-pages@v5
 
